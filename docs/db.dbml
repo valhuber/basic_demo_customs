@@ -1,0 +1,113 @@
+// Copy this text, paste to https://dbdiagram.io/d
+// Or, https://databasediagram.com/app
+// Or, view in VSCode with extension: "DBML Live Preview"
+
+Table Customer {
+    id INTEGER [primary key]
+    name VARCHAR 
+    balance DECIMAL 
+    credit_limit DECIMAL 
+    email VARCHAR 
+    email_opt_out BOOLEAN 
+    }
+
+Table Item {
+    id INTEGER [primary key]
+    order_id INTEGER 
+    product_id INTEGER 
+    quantity INTEGER 
+    amount DECIMAL 
+    unit_price DECIMAL 
+    }
+
+Table Order {
+    id INTEGER [primary key]
+    notes VARCHAR 
+    customer_id INTEGER 
+    CreatedOn DATE 
+    date_shipped DATE 
+    amount_total DECIMAL 
+    }
+
+Table Product {
+    id INTEGER [primary key]
+    name VARCHAR 
+    count_suppliers INTEGER 
+    unit_price DECIMAL 
+    }
+
+Table ProductSupplier {
+    id INTEGER [primary key]
+    product_id INTEGER 
+    supplier_id INTEGER 
+    supplier_part_number VARCHAR 
+    unit_cost DECIMAL 
+    lead_time_days INTEGER 
+    }
+
+Table Supplier {
+    id INTEGER [primary key]
+    name VARCHAR 
+    contact_name VARCHAR 
+    phone VARCHAR 
+    email VARCHAR 
+    region VARCHAR 
+    }
+
+Table Country {
+    id INTEGER [primary key]
+    code VARCHAR(3) [unique, note: 'ISO country code (e.g., US, CN, DE)']
+    name VARCHAR [not null]
+    region VARCHAR [note: 'e.g., EU, North America, Asia']
+    }
+
+Table HSCode {
+    id INTEGER [primary key]
+    code VARCHAR(10) [unique, not null, note: 'HS code (e.g., 7208.10.00)']
+    description VARCHAR [not null]
+    category VARCHAR [note: 'e.g., Steel, Aluminum']
+    notes VARCHAR 
+    }
+
+Table TariffRate {
+    id INTEGER [primary key]
+    hs_code_id INTEGER [not null]
+    origin_country_id INTEGER [not null]
+    destination_country_id INTEGER [not null]
+    duty_rate DECIMAL [not null, note: 'Percentage (e.g., 25.0 for 25%)']
+    additional_tax DECIMAL [note: 'Additional tax percentage']
+    effective_date DATE [not null]
+    end_date DATE [note: 'NULL means currently effective']
+    program_name VARCHAR [note: 'e.g., Section 232 Steel, Section 301 China']
+    notes VARCHAR 
+    }
+
+Table DutyCalculation {
+    id INTEGER [primary key]
+    hs_code_id INTEGER [not null]
+    origin_country_id INTEGER [not null]
+    destination_country_code VARCHAR(3) [not null]
+    value_amount DECIMAL [not null, note: 'Declared value']
+    duty_rate DECIMAL [not null, note: 'Applied duty rate']
+    additional_tax DECIMAL [note: 'Applied additional tax']
+    duty_amount DECIMAL [note: 'Calculated duty']
+    tax_amount DECIMAL [note: 'Calculated tax']
+    total_amount DECIMAL [note: 'Total duties and taxes']
+    calculation_date DATETIME [not null]
+    program_applied VARCHAR [note: 'Which tariff program was used']
+    notes VARCHAR 
+    }
+
+
+
+// Relationships
+    Ref: Item.(order_id) > Order.(id)
+    Ref: Item.(product_id) > Product.(id)
+    Ref: Order.(customer_id) > Customer.(id)
+    Ref: ProductSupplier.(product_id) > Product.(id)
+    Ref: ProductSupplier.(supplier_id) > Supplier.(id)
+    Ref: TariffRate.(hs_code_id) > HSCode.(id)
+    Ref: TariffRate.(origin_country_id) > Country.(id)
+    Ref: TariffRate.(destination_country_id) > Country.(id)
+    Ref: DutyCalculation.(hs_code_id) > HSCode.(id)
+    Ref: DutyCalculation.(origin_country_id) > Country.(id)

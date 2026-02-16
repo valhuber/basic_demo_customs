@@ -1,0 +1,325 @@
+about:
+  date: February 16, 2026 13:46:07
+  recent_changes: works with modified safrs-react-admin
+  version: 0.0.0
+api_root: '{http_type}://{swagger_host}:{port}/{api}'
+authentication: '{system-default}'
+info:
+  number_relationships: 13
+  number_tables: 10
+info_toggle_checked: true
+resources:
+  Customer:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: balance
+      type: DECIMAL
+    - name: credit_limit
+      type: DECIMAL
+    - name: email
+    - name: email_opt_out
+      type: Boolean
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - customer_id
+      name: OrderList
+      resource: Order
+    type: Customer
+    user_key: name
+  Item:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: order_id
+    - name: product_id
+      required: true
+    - name: quantity
+      required: true
+    - name: amount
+      type: DECIMAL
+    - name: unit_price
+      type: DECIMAL
+    tab_groups:
+    - direction: toone
+      fks:
+      - order_id
+      name: order
+      resource: Order
+    - direction: toone
+      fks:
+      - product_id
+      name: product
+      resource: Product
+    type: Item
+    user_key: id
+  Order:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: customer_id
+      required: true
+    - name: notes
+    - name: CreatedOn
+      type: DATE
+    - name: amount_total
+      type: DECIMAL
+    - name: date_shipped
+      type: DATE
+    tab_groups:
+    - direction: tomany
+      fks:
+      - order_id
+      name: ItemList
+      resource: Item
+    - direction: toone
+      fks:
+      - customer_id
+      name: customer
+      resource: Customer
+    type: Order
+    user_key: id
+  Product:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: count_suppliers
+    - name: unit_price
+      type: DECIMAL
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - product_id
+      name: ItemList
+      resource: Item
+    - direction: tomany
+      fks:
+      - product_id
+      name: ProductSupplierList
+      resource: ProductSupplier
+    type: Product
+    user_key: name
+  ProductSupplier:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: product_id
+    - name: supplier_id
+    - name: supplier_part_number
+    - name: unit_cost
+      type: DECIMAL
+    - name: lead_time_days
+    tab_groups:
+    - direction: toone
+      fks:
+      - product_id
+      name: product
+      resource: Product
+    - direction: toone
+      fks:
+      - supplier_id
+      name: supplier
+      resource: Supplier
+    type: ProductSupplier
+    user_key: id
+  Supplier:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: contact_name
+    - name: phone
+    - name: email
+    - name: region
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - supplier_id
+      name: ProductSupplierList
+      resource: ProductSupplier
+    type: Supplier
+    user_key: name
+  Country:
+    attributes:
+    - label: ' code*'
+      name: code
+      search: true
+      sort: true
+    - name: name
+      required: true
+    - name: region
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - origin_country_id
+      name: TariffRatesAsOrigin
+      resource: TariffRate
+    - direction: tomany
+      fks:
+      - destination_country_id
+      name: TariffRatesAsDestination
+      resource: TariffRate
+    - direction: tomany
+      fks:
+      - origin_country_id
+      name: DutyCalculationList
+      resource: DutyCalculation
+    type: Country
+    user_key: code
+  HSCode:
+    attributes:
+    - label: ' code*'
+      name: code
+      search: true
+      sort: true
+    - name: description
+      required: true
+    - name: category
+    - name: notes
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - hs_code_id
+      name: TariffRateList
+      resource: TariffRate
+    - direction: tomany
+      fks:
+      - hs_code_id
+      name: DutyCalculationList
+      resource: DutyCalculation
+    type: HSCode
+    user_key: code
+  TariffRate:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: hs_code_id
+      required: true
+    - name: origin_country_id
+      required: true
+    - name: destination_country_id
+      required: true
+    - name: duty_rate
+      type: DECIMAL
+      required: true
+    - name: additional_tax
+      type: DECIMAL
+    - name: effective_date
+      type: DATE
+      required: true
+    - name: end_date
+      type: DATE
+    - name: program_name
+    - name: notes
+    tab_groups:
+    - direction: toone
+      fks:
+      - hs_code_id
+      name: hs_code
+      resource: HSCode
+    - direction: toone
+      fks:
+      - origin_country_id
+      name: origin_country
+      resource: Country
+    - direction: toone
+      fks:
+      - destination_country_id
+      name: destination_country
+      resource: Country
+    type: TariffRate
+    user_key: id
+  DutyCalculation:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: hs_code_id
+      required: true
+    - name: origin_country_id
+      required: true
+    - name: destination_country_code
+      required: true
+    - name: value_amount
+      type: DECIMAL
+      required: true
+    - name: duty_rate
+      type: DECIMAL
+      required: true
+    - name: additional_tax
+      type: DECIMAL
+    - name: duty_amount
+      type: DECIMAL
+    - name: tax_amount
+      type: DECIMAL
+    - name: total_amount
+      type: DECIMAL
+    - name: calculation_date
+      type: DATETIME
+      required: true
+    - name: program_applied
+    - name: notes
+    tab_groups:
+    - direction: toone
+      fks:
+      - hs_code_id
+      name: hs_code
+      resource: HSCode
+    - direction: toone
+      fks:
+      - origin_country_id
+      name: origin_country
+      resource: Country
+    type: DutyCalculation
+    user_key: id
+settings:
+  HomeJS: /admin-app/home.js
+  max_list_columns: 8
+  style_guide:
+    applicationLocales:
+    - en
+    - es
+    currency_symbol: $
+    currency_symbol_position: left
+    date_format: LL
+    decimal_max: '1000000000'
+    decimal_min: '2'
+    decimal_separator: .
+    detail_mode: tab
+    edit_on_mode: dblclick
+    exclude_listpicker: false
+    include_translation: 'false'
+    keycloak_client_id: alsclient
+    keycloak_realm: kcals
+    keycloak_url: http://localhost:8080
+    locale: en
+    max_decimal_digits: '4'
+    min_decimal_digits: '2'
+    new_mode: dialog
+    pick_style: list
+    row_height: small,
+    serviceType: JSONAPI
+    startSessionPath: /auth/login
+    style: light
+    thousand_separator: ','
+    use_keycloak: 'false'
