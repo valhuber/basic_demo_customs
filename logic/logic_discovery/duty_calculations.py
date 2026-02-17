@@ -17,39 +17,29 @@ def declare_logic():
     - Total amount (duty + tax)
     """
     
-    # Calculate duty_amount = value_amount * (duty_rate / 100)
-    def calculate_duty_amount(row: models.DutyCalculation, old_row, logic_row: LogicRow):
-        if row.value_amount and row.duty_rate:
-            row.duty_amount = round(row.value_amount * (row.duty_rate / decimal.Decimal('100.0')), 2)
+    # Calculate all amounts in one event to ensure proper ordering
+    def calculate_duty_amounts(row: models.DutyCalculation, old_row, logic_row: LogicRow):
+        """Calculate duty, tax, and total amounts"""
+        # Calculate duty_amount = value_amount * (duty_rate / 100)
+        if row.value_amount and row.duty_rate is not None:
+            row.duty_amount = round(decimal.Decimal(str(row.value_amount)) * (decimal.Decimal(str(row.duty_rate)) / decimal.Decimal('100.0')), 2)
         else:
             row.duty_amount = decimal.Decimal('0.0')
-    
-    Rule.early_row_event(
-        on_class=models.DutyCalculation,
-        calling=calculate_duty_amount
-    )
-    
-    # Calculate tax_amount = value_amount * (additional_tax / 100)
-    def calculate_tax_amount(row: models.DutyCalculation, old_row, logic_row: LogicRow):
-        if row.value_amount and row.additional_tax:
-            row.tax_amount = round(row.value_amount * (row.additional_tax / decimal.Decimal('100.0')), 2)
+        
+        # Calculate tax_amount = value_amount * (additional_tax / 100)
+        if row.value_amount and row.additional_tax is not None:
+            row.tax_amount = round(decimal.Decimal(str(row.value_amount)) * (decimal.Decimal(str(row.additional_tax)) / decimal.Decimal('100.0')), 2)
         else:
             row.tax_amount = decimal.Decimal('0.0')
-    
-    Rule.early_row_event(
-        on_class=models.DutyCalculation,
-        calling=calculate_tax_amount
-    )
-    
-    # Calculate total_amount = duty_amount + tax_amount
-    def calculate_total_amount(row: models.DutyCalculation, old_row, logic_row: LogicRow):
+        
+        # Calculate total_amount = duty_amount + tax_amount
         duty = row.duty_amount or decimal.Decimal('0.0')
         tax = row.tax_amount or decimal.Decimal('0.0')
         row.total_amount = round(duty + tax, 2)
     
     Rule.early_row_event(
         on_class=models.DutyCalculation,
-        calling=calculate_total_amount
+        calling=calculate_duty_amounts
     )
     
     # Log the calculation for audit purposes
